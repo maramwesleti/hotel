@@ -1,4 +1,10 @@
 <?php
+
+namespace App\Entity;
+
+use App\Repository\ReservationRepository;
+use Doctrine\ORM\Mapping as ORM;
+
 use App\Enum\StatutPaiement;
 use App\Enum\StatutReservation;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -71,7 +77,7 @@ class Reservation
         }
 
         if ($this->chambre && $this->nbPersonnes > $this->chambre->getCapacite()) {
-            $context->buildViolation('Cette chambre accepte au maximum {{ max }} personne(s).')
+            $context->buildViolation('Cette chambre accepte au maximum {{ max }} personne(s)')
                 ->setParameter('{{ max }}', (string) $this->chambre->getCapacite())
                 ->atPath('nbPersonnes')
                 ->addViolation();
@@ -131,6 +137,183 @@ class Reservation
         }
 
         return false;
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getDateArrivee(): ?\DateTimeImmutable
+    {
+        return $this->dateArrivee;
+    }
+
+    public function setDateArrivee(\DateTimeImmutable $dateArrivee): static
+    {
+        $this->dateArrivee = $dateArrivee;
+
+        return $this;
+    }
+
+    public function getDateDepart(): ?\DateTimeImmutable
+    {
+        return $this->dateDepart;
+    }
+
+    public function setDateDepart(\DateTimeImmutable $dateDepart): static
+    {
+        $this->dateDepart = $dateDepart;
+
+        return $this;
+    }
+
+    public function getNbPersonnes(): ?int
+    {
+        return $this->nbPersonnes;
+    }
+
+    public function setNbPersonnes(int $nbPersonnes): static
+    {
+        $this->nbPersonnes = $nbPersonnes;
+
+        return $this;
+    }
+
+    public function getStatut(): ?StatutReservation
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(StatutReservation $statut): static
+    {
+        $this->statut = $statut;
+
+        return $this;
+    }
+
+    public function getPrixTotal(): ?float
+    {
+        return $this->prixTotal;
+    }
+
+    public function setPrixTotal(float $prixTotal): static
+    {
+        $this->prixTotal = $prixTotal;
+
+        return $this;
+    }
+
+    public function getDateCreation(): ?\DateTimeImmutable
+    {
+        return $this->dateCreation;
+    }
+
+    public function setDateCreation(\DateTimeImmutable $dateCreation): static
+    {
+        $this->dateCreation = $dateCreation;
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getChambre(): ?Chambre
+    {
+        return $this->chambre;
+    }
+
+    public function setChambre(?Chambre $chambre): static
+    {
+        $this->chambre = $chambre;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Service>
+     */
+    public function getServices(): Collection
+    {
+        return $this->services;
+    }
+
+    public function addService(Service $service): static
+    {
+        if (!$this->services->contains($service)) {
+            $this->services->add($service);
+        }
+
+        return $this;
+    }
+
+    public function removeService(Service $service): static
+    {
+        $this->services->removeElement($service);
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Paiement>
+     */
+    public function getPaiements(): Collection
+    {
+        return $this->paiements;
+    }
+
+    public function addPaiement(Paiement $paiement): static
+    {
+        if (!$this->paiements->contains($paiement)) {
+            $this->paiements->add($paiement);
+            $paiement->setReservation($this);
+        }
+
+        return $this;
+    }
+
+    public function removePaiement(Paiement $paiement): static
+    {
+        if ($this->paiements->removeElement($paiement)) {
+            // set the owning side to null (unless already changed)
+            if ($paiement->getReservation() === $this) {
+                $paiement->setReservation(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getAvis(): ?Avis
+    {
+        return $this->avis;
+    }
+
+    public function setAvis(?Avis $avis): static
+    {
+        // unset the owning side of the relation if necessary
+        if ($avis === null && $this->avis !== null) {
+            $this->avis->setReservation(null);
+        }
+
+        // set the owning side of the relation if necessary
+        if ($avis !== null && $avis->getReservation() !== $this) {
+            $avis->setReservation($this);
+        }
+
+        $this->avis = $avis;
+
+        return $this;
     }
 }
 ?>
