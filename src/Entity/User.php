@@ -7,6 +7,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -17,6 +20,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(message: 'Email obligatoire.')]
+    #[Assert\Email(message: 'Email invalide.')]
     private ?string $email = null;
 
     /**
@@ -30,6 +35,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column]
     private ?string $password = null;
+
+    #[ORM\Column(length: 80)]
+#[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+#[Assert\Length(min: 2, max: 80)]
+private ?string $nom = null;
+
+#[ORM\Column(length: 80)]
+#[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
+#[Assert\Length(min: 2, max: 80)]
+private ?string $prenom = null;
+
+#[ORM\Column(length: 20, nullable: true)]
+#[Assert\Regex(pattern: '/^[0-9+\s]{8,20}$/', message: 'Numéro de téléphone invalide.')]
+private ?string $telephone = null;
+
+// RG6 : un client bloqué ne peut plus se connecter
+#[ORM\Column]
+private bool $isBlocked = false;
+
+#[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'user')]
+private Collection $reservations;
+
+public function __construct()
+{
+    $this->reservations = new ArrayCollection();
+}
+
+public function getNomComplet(): string
+{
+    return trim($this->prenom . ' ' . $this->nom);
+}
 
     public function getId(): ?int
     {
