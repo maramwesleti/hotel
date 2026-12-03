@@ -1,9 +1,11 @@
 <?php
-
-namespace App\Entity;
-
-use App\Repository\ReservationRepository;
-use Doctrine\ORM\Mapping as ORM;
+use App\Enum\StatutPaiement;
+use App\Enum\StatutReservation;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
 class Reservation
@@ -13,8 +15,122 @@ class Reservation
     #[ORM\Column]
     private ?int $id = null;
 
-    public function getId(): ?int
+    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $user = null;
+
+    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Chambre $chambre = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: 'Veuillez choisir une date de début de séjour.')]
+    private ?\DateTimeImmutable $dateArrivee = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: 'Veuillez choisir une date de fin de séjour.')]
+    private ?\DateTimeImmutable $dateDepart = null;
+
+    #[ORM\Column]
+    #[Assert\Positive(message: 'Au moins 1 personne.')]
+    private int $nbPersonnes = 1;
+
+    #[ORM\Column(length: 20, enumType: StatutReservation::class)]
+    private StatutReservation $statut = StatutReservation::EN_ATTENTE;
+
+    #[ORM\Column(type: Types::FLOAT)]
+    private float $prixTotal = 0.0;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private \DateTimeImmutable $dateCreation;
+
+    #[ORM\ManyToMany(targetEntity: Service::class, inversedBy: 'reservations')]
+    private Collection $services;
+
+    #[ORM\OneToMany(targetEntity: Paiement::class, mappedBy: 'reservation', cascade: ['remove'])]
+    private Collection $paiements;
+
+    #[ORM\OneToOne(mappedBy: 'reservation', cascade: ['persist', 'remove'])]
+    private ?Avis $avis = null;
+
+    public function __construct()
     {
-        return $this->id;
+        $this->dateCreation = new \DateTimeImmutable();
+        $this->services = new ArrayCollection();
+        $this->paiements = new ArrayCollection();
+    }
+
+    // RG2 et RG3 : validation métier
+    #[Assert\Callback]
+    public function validate(ExecutionContextInterface $context): void
+    {
+        if ($this->dateArrivee && $this->dateDepart && $this->dateDepart <= $this->dateArrivee) {
+            $context->buildViolation('La date de fin doit être après la date de début.')
+                ->atPath('dateDepart')
+                ->addViolation();
+        }
+
+        if ($this->chambre && $this->nbPersonnes > $this->chambre->getCapacite()) {
+            $context->buildViolation('Cette chambre accepte au maximum {{ max }} personne(s).')
+                ->setParameter('{{ max }}', (string) $this->chambre->getCapacite())
+                ->atPath('nbPersonnes')
+                ->addViolation();
+        }
+    }
+
+    public function getNombreNuits(): int
+    {
+        if (!$this->dateArrivee || !$this->dateDepart) {
+            return 0;
+        }
+
+        return max(0, (int) $this->dateArrivee->diff($this->dateDepart)->days);
+    }
+
+    // RG4 : (prix par nuit x nuits) + services
+    public function calculerPrixTotal(): float
+    {
+        $total = 0.0;
+
+        if ($this->chambre) {
+            $total += $this->getNombreNuits() * (float) $this->chambre->getPrixNuit();
+        }
+
+        foreach ($this->services as $service) {
+            $total += (float) $service->getPrix();
+        }
+
+        return $this->prixTotal = round($total, 2);
+    }
+
+    public function annuler(): void
+    {
+        $this->statut = StatutReservation::ANNULEE;
+    }
+
+    // Annulable tant que le séjour n'a pas commencé
+    public function peutEtreAnnulee(): bool
+    {
+        return in_array($this->statut, [StatutReservation::EN_ATTENTE, StatutReservation::CONFIRMEE], true)
+            && $this->dateArrivee !== null
+            && $this->dateArrivee > new \DateTimeImmutable('today');
+    }
+
+    // RG7 : avis seulement après un séjour terminé, une seule fois
+    public function peutDonnerAvis(): bool
+    {
+        return $this->statut === StatutReservation::TERMINEE && $this->avis === null;
+    }
+
+    public function estPayee(): bool
+    {
+        foreach ($this->paiements as $paiement) {
+            if ($paiement->getStatut() === StatutPaiement::REUSSI) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
+?>
