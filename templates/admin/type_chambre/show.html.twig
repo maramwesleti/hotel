@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TypeChambre{% endblock %}
+
+{% block body %}
+    <h1>TypeChambre</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ type_chambre.id }}</td>
+            </tr>
+            <tr>
+                <th>Nom</th>
+                <td>{{ type_chambre.nom }}</td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ type_chambre.description }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_admin_type_chambre_index') }}">back to list</a>
+
+    <a href="{{ path('app_admin_type_chambre_edit', {'id': type_chambre.id}) }}">edit</a>
+
+    {{ include('admin/type_chambre/_delete_form.html.twig') }}
+{% endblock %}

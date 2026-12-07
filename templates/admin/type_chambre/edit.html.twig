@@ -1,0 +1,9 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Modifier le type{% endblock %}
+
+{% block admin_body %}
+    <h1 class="h3 mb-3">Modifier : {{ type.nom }}</h1>
+    {{ include('admin/type_chambre/_form.html.twig', {button_label: 'Mettre à jour'}) }}
+{% endblock %}
+

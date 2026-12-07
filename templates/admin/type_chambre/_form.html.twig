@@ -1,0 +1,8 @@
+{{ form_start(form) }}
+    {{ form_row(form.nom) }}
+    {{ form_row(form.description) }}
+    <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+    <a href="{{ path('admin_type_chambre_index') }}" class="btn btn-link">Annuler</a>
+{{ form_end(form) }}
+
+
