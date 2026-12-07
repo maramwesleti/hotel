@@ -1,3 +1,413 @@
 body {
     background-color: skyblue;
 }
+.form-error-message,
+ul li {
+    color: #dc3545;
+    font-size: 0.875rem;
+}
+
+/* Champ invalide */
+input:invalid {
+    border-color: #dc3545;
+}
+
+/* Espacement des champs */
+form div {
+    margin-bottom: 10px;
+}
+
+/* ================================
+   ROYAL PALACE - REGISTER PAGE
+================================ */
+
+.register-page {
+    min-height: 100vh;
+    display: flex;
+    background: #faf9f6;
+    font-family: 'Georgia', serif;
+}
+
+/* LEFT BANNER */
+
+.register-banner {
+    width: 45%;
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url('https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85');
+    background-size: cover;
+    background-position: center;
+    color: white;
+}
+
+.banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        rgba(16, 25, 28, 0.35),
+        rgba(16, 25, 28, 0.75)
+    );
+}
+
+.banner-content {
+    position: relative;
+    z-index: 1;
+    max-width: 430px;
+    padding: 40px;
+    text-align: center;
+}
+
+.hotel-subtitle {
+    color: #d8bd83;
+    letter-spacing: 5px;
+    font-size: 12px;
+}
+
+.banner-content h1 {
+    font-size: 48px;
+    font-weight: normal;
+    line-height: 1.2;
+    margin: 30px 0 20px;
+}
+
+.banner-content p {
+    color: #e7e2d8;
+    font-family: Arial, sans-serif;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.banner-line {
+    width: 60px;
+    height: 2px;
+    background: #c6a76b;
+    margin: 35px auto;
+}
+
+.hotel-stars {
+    display: block;
+    color: #d8bd83;
+    letter-spacing: 8px;
+    font-size: 22px;
+}
+
+.banner-label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-top: 12px;
+}
+
+/* RIGHT CONTENT */
+
+.register-content {
+    width: 55%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px 30px;
+}
+
+.register-form-container {
+    width: 100%;
+    max-width: 510px;
+}
+
+/* HEADER */
+
+.form-header {
+    margin-bottom: 30px;
+}
+
+.form-subtitle {
+    color: #b3945b;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.form-header h2 {
+    font-size: 38px;
+    font-weight: normal;
+    color: #252b2a;
+    margin: 12px 0;
+}
+
+.form-header p {
+    color: #888;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* FORM */
+
+.hotel-register-form {
+    width: 100%;
+}
+
+.form-row {
+    display: flex;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    color: #373d39;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    width: 100%;
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #dedbd3;
+    border-radius: 3px;
+    background: white;
+    color: #333;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.form-control::placeholder {
+    color: #aaa;
+}
+
+.form-control:focus {
+    border-color: #b3945b;
+    box-shadow: 0 0 0 3px rgba(179, 148, 91, 0.12);
+}
+
+/* VALIDATION ERRORS */
+
+.form-group ul,
+.form-group .form-error-message {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+    color: #dc3545;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+
+.hotel-register-form > ul {
+    color: #dc3545;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+
+/* TERMS */
+
+.terms-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 22px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: #666;
+}
+
+.terms-group input {
+    accent-color: #b3945b;
+    width: 15px;
+    height: 15px;
+}
+
+.terms-group ul {
+    width: 100%;
+    color: #dc3545;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* BUTTON */
+
+.register-btn {
+    width: 100%;
+    height: 50px;
+    background: #b3945b;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.register-btn:hover {
+    background: #947443;
+    transform: translateY(-2px);
+}
+
+.register-btn span {
+    font-size: 20px;
+}
+
+/* LOGIN */
+
+.login-link {
+    text-align: center;
+    margin-top: 25px;
+    color: #777;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+.login-link a {
+    color: #a88a54;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* FOOTER */
+
+.form-footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #aaa;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .register-banner {
+        display: none;
+    }
+
+    .register-content {
+        width: 100%;
+        padding: 35px 20px;
+    }
+}
+
+@media (max-width: 550px) {
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .form-header h2 {
+        font-size: 30px;
+    }
+
+    .register-content {
+        padding: 30px 18px;
+    }
+}
+
+/* ================================
+   ROYAL PALACE - LOGIN PAGE
+================================ */
+
+/* Login error message */
+
+.login-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    margin-bottom: 22px;
+    background: #fff1ef;
+    border: 1px solid #f2d1cc;
+    border-left: 3px solid #dc3545;
+    color: #b83232;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+    border-radius: 3px;
+}
+
+.login-error span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #dc3545;
+    color: white;
+    font-weight: bold;
+}
+
+/* Already connected */
+
+.login-connected {
+    background: #f4f0e7;
+    padding: 15px;
+    margin-bottom: 20px;
+    color: #555;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+    border-left: 3px solid #b3945b;
+}
+
+.login-connected a {
+    display: block;
+    color: #a88a54;
+    text-decoration: none;
+    margin-top: 5px;
+}
+
+/* Login form */
+
+.hotel-register-form .form-group {
+    margin-bottom: 23px;
+}
+
+/* Login button */
+
+.hotel-register-form .register-btn {
+    margin-top: 12px;
+}
+
+/* Login link */
+
+.login-link {
+    line-height: 2;
+}
+
+.login-link a {
+    transition: color 0.3s ease;
+}
+
+.login-link a:hover {
+    color: #80643b;
+}
+
+/* Responsive */
+
+@media (max-width: 550px) {
+    .login-error {
+        font-size: 11px;
+    }
+}

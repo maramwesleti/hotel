@@ -1,0 +1,148 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un compte | Royal Palace{% endblock %}
+
+{% block body %}
+
+<div class="register-page">
+
+    <!-- Partie gauche : image de l'hôtel -->
+    <div class="register-banner">
+        <div class="banner-overlay"></div>
+
+        <div class="banner-content">
+            <span class="hotel-subtitle">ROYAL PALACE HOTEL</span>
+
+            <h1>Le luxe est une expérience.</h1>
+
+            <p>
+                Découvrez un univers d'élégance, de confort
+                et de moments inoubliables.
+            </p>
+
+            <div class="banner-line"></div>
+
+            <span class="hotel-stars">✦ ✦ ✦ ✦ ✦</span>
+            <span class="banner-label">HÔTEL DE PRESTIGE</span>
+        </div>
+    </div>
+
+    <!-- Partie droite : formulaire -->
+    <div class="register-content">
+
+        <div class="register-form-container">
+
+            <div class="form-header">
+                <span class="form-subtitle">BIENVENUE CHEZ ROYAL PALACE</span>
+
+                <h2>Créer un compte</h2>
+
+                <p>
+                    Rejoignez notre univers et profitez
+                    d'une expérience exceptionnelle.
+                </p>
+            </div>
+
+            {{ form_start(registrationForm, {
+                'attr': {'class': 'hotel-register-form'}
+            }) }}
+
+                {{ form_errors(registrationForm) }}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form_label(registrationForm.prenom, 'Prénom') }}
+                        {{ form_widget(registrationForm.prenom, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Votre prénom'
+                            }
+                        }) }}
+                        {{ form_errors(registrationForm.prenom) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(registrationForm.nom, 'Nom') }}
+                        {{ form_widget(registrationForm.nom, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Votre nom'
+                            }
+                        }) }}
+                        {{ form_errors(registrationForm.nom) }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.email, 'Adresse e-mail') }}
+                    {{ form_widget(registrationForm.email, {
+                        'attr': {
+                            'class': 'form-control',
+                            'placeholder': 'exemple@email.com'
+                        }
+                    }) }}
+                    {{ form_errors(registrationForm.email) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.telephone, 'Téléphone') }}
+                    {{ form_widget(registrationForm.telephone, {
+                        'attr': {
+                            'class': 'form-control',
+                            'placeholder': 'Votre numéro de téléphone'
+                        }
+                    }) }}
+                    {{ form_errors(registrationForm.telephone) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword.first, 'Mot de passe') }}
+                    {{ form_widget(registrationForm.plainPassword.first, {
+                        'attr': {
+                            'class': 'form-control',
+                            'placeholder': 'Créer un mot de passe'
+                        }
+                    }) }}
+                    {{ form_errors(registrationForm.plainPassword.first) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword.second, 'Confirmer le mot de passe') }}
+                    {{ form_widget(registrationForm.plainPassword.second, {
+                        'attr': {
+                            'class': 'form-control',
+                            'placeholder': 'Confirmer votre mot de passe'
+                        }
+                    }) }}
+                    {{ form_errors(registrationForm.plainPassword.second) }}
+                </div>
+
+                <div class="terms-group">
+                    {{ form_widget(registrationForm.agreeTerms) }}
+                    {{ form_label(registrationForm.agreeTerms, "J'accepte les conditions générales") }}
+                    {{ form_errors(registrationForm.agreeTerms) }}
+                </div>
+
+                <button type="submit" class="register-btn">
+                    Créer mon compte
+                    <span>→</span>
+                </button>
+
+            {{ form_end(registrationForm) }}
+
+            <div class="login-link">
+                Vous avez déjà un compte ?
+                <a href="{{ path('app_login') }}">Se connecter</a>
+            </div>
+
+            <div class="form-footer">
+                VOTRE CONFORT, NOTRE PRIORITÉ
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

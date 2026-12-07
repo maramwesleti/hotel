@@ -1,38 +1,134 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Connexion | Royal Palace{% endblock %}
 
 {% block body %}
-    <form method="post">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
 
-        {% if app.user %}
-            <div class="mb-3">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+<div class="register-page">
+
+    <!-- Partie gauche : image de l'hôtel -->
+    <div class="register-banner">
+        <div class="banner-overlay"></div>
+
+        <div class="banner-content">
+            <span class="hotel-subtitle">ROYAL PALACE HOTEL</span>
+
+            <h1>Un séjour d'exception vous attend.</h1>
+
+            <p>
+                Retrouvez votre espace personnel et profitez
+                pleinement de tous les privilèges de notre établissement.
+            </p>
+
+            <div class="banner-line"></div>
+
+            <span class="hotel-stars">✦ ✦ ✦ ✦ ✦</span>
+            <span class="banner-label">HÔTEL DE PRESTIGE</span>
+        </div>
+    </div>
+
+    <!-- Partie droite : connexion -->
+    <div class="register-content">
+
+        <div class="register-form-container">
+
+            <div class="form-header">
+                <span class="form-subtitle">HEUREUX DE VOUS RETROUVER</span>
+
+                <h2>Bienvenue !</h2>
+
+                <p>
+                    Connectez-vous à votre compte pour accéder
+                    à votre espace personnel.
+                </p>
             </div>
-        {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-        <label for="password">Password</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+            {% if error %}
+                <div class="login-error">
+                    <span>!</span>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
 
-        {#
-            Uncomment this section and add a remember_me option below your firewall to activate remember me functionality.
-            See https://symfony.com/doc/current/security/remember_me.html
+            {% if app.user %}
+                <div class="login-connected">
+                    Vous êtes connecté en tant que
+                    <strong>{{ app.user.userIdentifier }}</strong>.
 
-            <div class="checkbox mb-3">
-                <input type="checkbox" name="_remember_me" id="_remember_me">
-                <label for="_remember_me">Remember me</label>
+                    <a href="{{ logout_path() }}">Se déconnecter</a>
+                </div>
+            {% endif %}
+
+            <form method="post" class="hotel-register-form">
+
+                <div class="form-group">
+                    <label for="username">Adresse e-mail</label>
+
+                    <input
+                        type="email"
+                        value="{{ last_username }}"
+                        name="_username"
+                        id="username"
+                        class="form-control"
+                        placeholder="exemple@email.com"
+                        autocomplete="email"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+
+                    <input
+                        type="password"
+                        name="_password"
+                        id="password"
+                        class="form-control"
+                        placeholder="Votre mot de passe"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <input
+                    type="hidden"
+                    name="_csrf_token"
+                    data-controller="csrf-protection"
+                    value="{{ csrf_token('authenticate') }}"
+                >
+
+                {#
+                Pour activer la fonctionnalité Remember Me,
+                décommenter après configuration du firewall :
+
+                <div class="terms-group">
+                    <input type="checkbox" name="_remember_me" id="_remember_me">
+                    <label for="_remember_me">Se souvenir de moi</label>
+                </div>
+                #}
+
+                <button type="submit" class="register-btn">
+                    Se connecter
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="login-link">
+                Vous n'avez pas encore de compte ?
+                <a href="{{ path('app_register') }}">Créer un compte</a>
             </div>
-        #}
 
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign in
-        </button>
-    </form>
+            <div class="form-footer">
+                VOTRE CONFORT, NOTRE PRIORITÉ
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}
