@@ -1,0 +1,8 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Modifier la chambre {{ chambre.numero }}{% endblock %}
+
+{% block admin_body %}
+    <h1 class="h3 mb-3">Modifier la chambre {{ chambre.numero }}</h1>
+    {{ include('admin/chambre/_form.html.twig', {button_label: 'Mettre à jour'}) }}
+{% endblock %}
