@@ -1,0 +1,24 @@
+{{ form_start(form) }}
+    {{ form_row(form.nom) }}
+    {{ form_row(form.description) }}
+    {{ form_row(form.prix) }}
+
+    {% if form.imagesToDelete is defined %}
+        <div class="mb-3">
+            <label class="form-label">Images actuelles (cochez celles à supprimer)</label>
+            <div class="d-flex flex-wrap gap-3">
+                {% for choix in form.imagesToDelete %}
+                    <div class="text-center">
+                        <img src="{{ asset('uploads/services/' ~ choix.vars.value) }}" alt="" width="110" height="110" class="rounded object-fit-cover d-block mb-1">
+                        {{ form_widget(choix) }} <small>Supprimer</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {{ form_row(form.imagesFiles) }}
+
+    <button type="submit" class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+    <a href="{{ path('admin_service_index') }}" class="btn btn-link">Annuler</a>
+{{ form_end(form) }}

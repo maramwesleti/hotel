@@ -1,0 +1,18 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ service.nom }}{% endblock %}
+
+{% block admin_body %}
+    <h1 class="h3 mb-3">{{ service.nom }}</h1>
+    <p class="text-muted">{{ service.description }}</p>
+    <p><strong>Prix :</strong> {{ service.prix|number_format(2, ',', ' ') }} €</p>
+
+    <div class="d-flex flex-wrap gap-3 mb-4">
+        {% for image in service.imagesArray %}
+            <img src="{{ asset('uploads/services/' ~ image) }}" alt="{{ service.nom }}" width="200" class="rounded">
+        {% endfor %}
+    </div>
+
+    <a href="{{ path('admin_service_index') }}" class="btn btn-outline-secondary">Retour</a>
+    <a href="{{ path('admin_service_edit', {id: service.id}) }}" class="btn btn-primary">Modifier</a>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Services{% endblock %}
+
+{% block admin_body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Services</h1>
+        <a href="{{ path('admin_service_new') }}" class="btn btn-primary">Nouveau service</a>
+    </div>
+
+    {# Supprimez ce bloc si votre layout affiche déjà les messages flash #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Nom</th>
+                <th>Prix</th>
+                <th>Images</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for service in services %}
+            <tr>
+                <td>
+                    {% if service.premiereImage %}
+                        <img src="{{ asset('uploads/services/' ~ service.premiereImage) }}" alt="{{ service.nom }}" width="64" height="64" class="rounded object-fit-cover">
+                    {% endif %}
+                </td>
+                <td>{{ service.nom }}</td>
+                <td>{{ service.prix|number_format(2, ',', ' ') }} €</td>
+                <td>{{ service.imagesArray|length }}</td>
+                <td class="text-end">
+                    <a href="{{ path('admin_service_show', {id: service.id}) }}" class="btn btn-sm btn-outline-secondary">Voir</a>
+                    <a href="{{ path('admin_service_edit', {id: service.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <form method="post" action="{{ path('admin_service_delete', {id: service.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce service ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_service_' ~ service.id) }}">
+                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5" class="text-center text-muted py-4">Aucun service pour le moment.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
