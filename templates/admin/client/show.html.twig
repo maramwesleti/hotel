@@ -1,0 +1,51 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ client.nomComplet }}{% endblock %}
+
+{% block admin_body %}
+
+    <h1 class="h3 mb-3">{{ client.nomComplet }}</h1>
+
+    <ul class="list-unstyled mb-4">
+        <li><strong>Email :</strong> {{ client.email }}</li>
+        <li><strong>Téléphone :</strong> {{ client.telephone ?: '-' }}</li>
+        <li>
+            <strong>Statut :</strong>
+            {% if client.blocked %}
+                <span class="badge text-bg-danger">Bloqué</span>
+            {% else %}
+                <span class="badge text-bg-success">Actif</span>
+            {% endif %}
+        </li>
+    </ul>
+
+    <h2 class="h5">Historique des réservations</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Chambre</th>
+                <th>Arrivée</th>
+                <th>Départ</th>
+                <th>Total</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in client.reservations %}
+            <tr>
+                <td>{{ r.chambre.numero }}</td>
+                <td>{{ r.dateArrivee|date('d/m/Y') }}</td>
+                <td>{{ r.dateDepart|date('d/m/Y') }}</td>
+                <td>{{ r.prixTotal|number_format(2, ',', ' ') }} €</td>
+                <td><span class="badge text-bg-{{ r.statut.badge }}">{{ r.statut.label }}</span></td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5" class="text-muted text-center py-3">Aucune réservation.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('admin_client_index') }}" class="btn btn-outline-secondary">Retour</a>
+{% endblock %}

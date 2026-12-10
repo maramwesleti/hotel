@@ -1,0 +1,68 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Clients{% endblock %}
+
+{% block admin_body %}
+
+    <h1 class="h3 mb-4">Clients</h1>
+
+    {# Supprimez ce bloc si votre layout affiche déjà les messages flash #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-6">
+            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher par nom, prénom ou email">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Rechercher</button>
+            <a href="{{ path('admin_client_index') }}" class="btn btn-link">Réinitialiser</a>
+        </div>
+    </form>
+
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Réservations</th>
+                <th>Statut</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for client in clients %}
+            <tr>
+                <td>{{ client.nomComplet }}</td>
+                <td>{{ client.email }}</td>
+                <td>{{ client.telephone ?: '-' }}</td>
+                <td>{{ client.reservations|length }}</td>
+                <td>
+                    {% if client.blocked %}
+                        <span class="badge text-bg-danger">Bloqué</span>
+                    {% else %}
+                        <span class="badge text-bg-success">Actif</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    <a href="{{ path('admin_client_show', {id: client.id}) }}" class="btn btn-sm btn-outline-secondary">Voir</a>
+                    <form method="post" action="{{ path('admin_client_toggle', {id: client.id}) }}" class="d-inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_client_' ~ client.id) }}">
+                        <button class="btn btn-sm {{ client.blocked ? 'btn-outline-success' : 'btn-outline-danger' }}">
+                            {{ client.blocked ? 'Débloquer' : 'Bloquer' }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">Aucun client trouvé.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
