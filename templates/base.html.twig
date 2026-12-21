@@ -44,6 +44,11 @@
                             Accueil
                         </a>
                     </li>
+                    {% if is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+    <li class="nav-item">
+        <a class="nav-link" href="{{ path('app_mes_reservations') }}">Mes réservations</a>
+    </li>
+{% endif %}
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ path('app_chambre_index') }}">

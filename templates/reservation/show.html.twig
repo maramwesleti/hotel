@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation n° {{ reservation.id }}{% endblock %}
+
+{% block body %}
+    <div class="container py-5" style="max-width:720px">
+        {# Supprimez ce bloc si votre layout affiche déjà les messages flash #}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <h1 class="h3 mb-4">Réservation n° {{ reservation.id }}</h1>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Chambre</dt>
+                    <dd class="col-sm-8">{{ reservation.chambre.numero }} ({{ reservation.chambre.typeChambre.nom }})</dd>
+
+                    <dt class="col-sm-4">Arrivée</dt>
+                    <dd class="col-sm-8">{{ reservation.dateArrivee|date('d/m/Y') }}</dd>
+
+                    <dt class="col-sm-4">Départ</dt>
+                    <dd class="col-sm-8">{{ reservation.dateDepart|date('d/m/Y') }}</dd>
+
+                    <dt class="col-sm-4">Nombre de nuits</dt>
+                    <dd class="col-sm-8">{{ reservation.nombreNuits }}</dd>
+<dt class="col-sm-4">Personnes</dt>
+                    <dd class="col-sm-8">{{ reservation.nbPersonnes }}</dd>
+
+                    <dt class="col-sm-4">Services</dt>
+                    <dd class="col-sm-8">
+                        {% for s in reservation.services %}{{ s.nom }}{{ not loop.last ? ', ' }}{% else %}Aucun{% endfor %}
+                    </dd>
+
+                    <dt class="col-sm-4">Total</dt>
+                    <dd class="col-sm-8"><strong>{{ reservation.prixTotal|number_format(2, ',', ' ') }} €</strong></dd>
+
+                    <dt class="col-sm-4">Statut</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge text-bg-{{ reservation.statut.badge }}">{{ reservation.statut.label }}</span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <p class="text-muted mt-3">Le paiement en ligne sera ajouté à l'étape 12.</p>
+        <a href="{{ path('app_chambre_index') }}" class="btn btn-outline-dark">Retour aux chambres</a>
+    </div>
+{% endblock %}

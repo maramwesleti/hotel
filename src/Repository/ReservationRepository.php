@@ -1,7 +1,9 @@
 <?php
 
 namespace App\Repository;
-
+use App\Entity\Chambre;
+use App\Enum\StatutReservation;
+use Doctrine\DBAL\Types\Types;
 use App\Entity\Reservation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -40,4 +42,26 @@ class ReservationRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+/**
+ * Nombre de réservations actives qui chevauchent la période demandée.
+ * Deux périodes se chevauchent si : début1 < fin2 ET fin1 > début2.
+ * Départ le jour même de l'arrivée d'un autre client : autorisé.
+ */
+public function countChevauchements(Chambre $chambre, \DateTimeImmutable $arrivee, \DateTimeImmutable $depart): int
+{
+    return (int) $this->createQueryBuilder('r')
+        ->select('COUNT(r.id)')
+        ->andWhere('r.chambre = :chambre')
+        ->andWhere('r.statut IN (:actifs)')
+        ->andWhere('r.dateArrivee < :depart')
+        ->andWhere('r.dateDepart > :arrivee')
+        ->setParameter('chambre', $chambre)
+        ->setParameter('actifs', [StatutReservation::EN_ATTENTE->value, StatutReservation::CONFIRMEE->value])
+                ->setParameter('arrivee', $arrivee, Types::DATE_IMMUTABLE)
+        ->setParameter('depart', $depart, Types::DATE_IMMUTABLE)
+        ->getQuery()
+        ->getSingleScalarResult();
+}
+
+
 }

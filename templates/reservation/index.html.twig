@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <h1 class="h3 mb-4">Mes réservations</h1>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle bg-white">
+            <thead>
+                <tr><th>N°</th><th>Chambre</th><th>Séjour</th><th>Total</th><th>Statut</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for r in reservations %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.chambre }}</td>
+                    <td>{{ r.dateArrivee|date('d/m/Y') }} → {{ r.dateDepart|date('d/m/Y') }}</td>
+                    <td>{{ r.prixTotal|number_format(2, ',', ' ') }} TND</td>
+                    <td><span class="badge text-bg-{{ r.statut.badge }}">{{ r.statut.label }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ path('app_reservation_show', {id: r.id}) }}" class="btn btn-sm btn-outline-secondary">Détails</a>
+                        {% if r.peutEtreAnnulee %}
+                            <form method="post" action="{{ path('app_reservation_cancel', {id: r.id}) }}" class="d-inline"
+                                  onsubmit="return confirm('Annuler cette réservation ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ r.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        Vous n'avez pas encore de réservation.
+                        <a href="{{ path('app_chambre_index') }}">Découvrir nos chambres</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

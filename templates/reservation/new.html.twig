@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réserver la chambre {{ chambre.numero }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-5">
+                {{ include('chambre/_card.html.twig') }}
+            </div>
+            <div class="col-lg-7">
+                <h1 class="h3 mb-4">Réserver la chambre {{ chambre.numero }}</h1>
+
+                {{ form_start(form) }}
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(form.dateArrivee) }}</div>
+                        <div class="col-md-6">{{ form_row(form.dateDepart) }}</div>
+                    </div>
+                    {{ form_row(form.nbPersonnes) }}
+                    {{ form_row(form.services) }}
+
+                    <p class="text-muted small">
+                        Tarif : {{ chambre.prixNuit|number_format(2, ',', ' ') }} € par nuit.
+                        Le total (nuits + services) est calculé à la validation.
+                    </p>
+
+                    <button type="submit" class="btn btn-dark">Valider la réservation</button>
+                    <a href="{{ path('app_chambre_show', {id: chambre.id}) }}" class="btn btn-link">Annuler</a>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}
