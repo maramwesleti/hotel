@@ -38,7 +38,7 @@ class ServiceType extends AbstractType
                     new Assert\Count(max: 5, maxMessage: 'Maximum 5 images à la fois.'),
                     new Assert\All([
                         new Assert\Image(
-                            maxSize: '2M',
+                            maxSize: '5M',
                             mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
                             maxSizeMessage: 'Chaque image ne doit pas dépasser 2 Mo.',
                             mimeTypesMessage: 'Formats autorisés : JPG, PNG, WEBP.',

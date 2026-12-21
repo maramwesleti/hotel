@@ -49,7 +49,7 @@ class ChambreType extends AbstractType
                 'attr' => ['accept' => 'image/*'],
                 'constraints' => [
                     new All(new Image(
-                        maxSize: '2M',
+                        maxSize: '5M',
                         maxSizeMessage: 'Image trop lourde (2 Mo maximum).',
                     )),
                 ],

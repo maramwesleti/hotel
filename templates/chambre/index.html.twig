@@ -1,0 +1,553 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos chambres | Royal Palace{% endblock %}
+
+{% block body %}
+
+<style>
+    :root {
+        --royal-dark: #172333;
+        --royal-gold: #c5a46d;
+        --royal-light: #f8f7f4;
+        --royal-text: #333d49;
+    }
+
+    body {
+        background: var(--royal-light);
+        color: var(--royal-text);
+    }
+
+    /* BANNIERE */
+
+    .rooms-banner {
+        min-height: 380px;
+        background:
+            linear-gradient(rgba(15, 27, 42, .78), rgba(15, 27, 42, .82)),
+            linear-gradient(135deg, #24374d, #101c2b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: white;
+        padding: 60px 20px;
+    }
+
+    .rooms-banner-content {
+        max-width: 750px;
+    }
+
+    .hotel-subtitle {
+        color: var(--royal-gold);
+        letter-spacing: 5px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .rooms-banner h1 {
+        font-family: Georgia, serif;
+        font-size: 52px;
+        margin: 20px 0;
+    }
+
+    .rooms-banner p {
+        color: #e1e4e8;
+        font-size: 17px;
+        line-height: 1.8;
+    }
+
+    .banner-line {
+        width: 70px;
+        height: 2px;
+        background: var(--royal-gold);
+        margin: 25px auto;
+    }
+
+    .hotel-stars {
+        color: var(--royal-gold);
+        letter-spacing: 7px;
+    }
+
+    /* CONTENU */
+
+    .rooms-container {
+        max-width: 1250px;
+        margin: auto;
+        padding: 65px 20px;
+    }
+
+    .section-subtitle {
+        color: var(--royal-gold);
+        letter-spacing: 3px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .section-title {
+        font-family: Georgia, serif;
+        color: var(--royal-dark);
+        font-size: 36px;
+        margin-top: 10px;
+        margin-bottom: 12px;
+    }
+
+    .section-description {
+        color: #7a828c;
+        margin-bottom: 35px;
+    }
+
+    /* FILTRES */
+
+    .filter-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 5px 25px rgba(0,0,0,.06);
+        border: 1px solid #eee9df;
+        margin-bottom: 35px;
+    }
+
+    .filter-title {
+        color: var(--royal-dark);
+        font-family: Georgia, serif;
+        font-size: 22px;
+        margin-bottom: 25px;
+    }
+
+    .filter-card .form-label {
+        font-weight: 600;
+        font-size: 13px;
+        color: #45505e;
+    }
+
+    .filter-card .form-control,
+    .filter-card .form-select {
+        border: 1px solid #e1e1e1;
+        border-radius: 6px;
+        padding: 11px;
+        font-size: 14px;
+    }
+
+    .filter-card .form-control:focus,
+    .filter-card .form-select:focus {
+        border-color: var(--royal-gold);
+        box-shadow: 0 0 0 3px rgba(197,164,109,.15);
+    }
+
+    .btn-royal {
+        background: var(--royal-gold);
+        color: white;
+        border: 1px solid var(--royal-gold);
+        padding: 11px 25px;
+        border-radius: 5px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+    .btn-royal:hover {
+        background: #ae8b54;
+        border-color: #ae8b54;
+        color: white;
+    }
+
+    .btn-reset {
+        color: var(--royal-dark);
+        text-decoration: none;
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .btn-reset:hover {
+        color: var(--royal-gold);
+    }
+
+    /* RESULTATS */
+
+    .results-count {
+        color: #737d89;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .results-count strong {
+        color: var(--royal-gold);
+    }
+
+    /* CARTES */
+
+    .room-item {
+        height: 100%;
+        transition: .3s;
+    }
+
+    .room-item:hover {
+        transform: translateY(-5px);
+    }
+
+    .room-item > * {
+        height: 100%;
+    }
+
+    /* PAGINATION */
+
+    .pagination {
+        margin-top: 50px;
+    }
+
+    .pagination .page-link {
+        color: var(--royal-dark);
+        border: 1px solid #e5dfd4;
+        margin: 0 4px;
+        border-radius: 5px !important;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--royal-gold);
+        border-color: var(--royal-gold);
+        color: white;
+    }
+
+    .pagination .page-link:hover {
+        background: #f1e9dc;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 768px) {
+        .rooms-banner {
+            min-height: 300px;
+        }
+
+        .rooms-banner h1 {
+            font-size: 35px;
+        }
+
+        .section-title {
+            font-size: 29px;
+        }
+
+        .filter-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<!-- BANNIERE ROYAL PALACE -->
+
+<section class="rooms-banner">
+
+    <div class="rooms-banner-content">
+
+        <span class="hotel-subtitle">
+            ROYAL PALACE HOTEL
+        </span>
+
+        <h1>Nos chambres</h1>
+
+        <p>
+            Découvrez nos espaces d'exception, où élégance,
+            confort et raffinement se rencontrent pour vous
+            offrir un séjour inoubliable.
+        </p>
+
+        <div class="banner-line"></div>
+
+        <div class="hotel-stars">
+            ✦ ✦ ✦ ✦ ✦
+        </div>
+
+        <div class="mt-2 small">
+            L'ART DE VIVRE LE LUXE
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SECTION CHAMBRES -->
+
+<div class="rooms-container">
+
+    <div class="text-center mb-5">
+
+        <span class="section-subtitle">
+            CONFORT & ÉLÉGANCE
+        </span>
+
+        <h2 class="section-title">
+            Trouvez votre chambre idéale
+        </h2>
+
+        <p class="section-description">
+            Sélectionnez vos critères et découvrez
+            les chambres disponibles pour votre séjour.
+        </p>
+
+    </div>
+
+
+    <!-- MESSAGE ERREUR -->
+
+    {% if erreur %}
+        <div class="alert alert-warning">
+            {{ erreur }}
+        </div>
+    {% endif %}
+
+
+    <!-- FORMULAIRE DE RECHERCHE -->
+
+    <div class="filter-card">
+
+        <h3 class="filter-title">
+            <span style="color:#c5a46d;">✦</span>
+            Rechercher une chambre
+        </h3>
+
+        <form method="get" action="{{ path('app_chambre_index') }}">
+
+            <div class="row g-4">
+
+                <div class="col-md-3">
+
+                    <label class="form-label" for="arrivee">
+                        Date d'arrivée
+                    </label>
+
+                    <input type="date"
+                           id="arrivee"
+                           name="arrivee"
+                           value="{{ valeurs.arrivee }}"
+                           class="form-control">
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <label class="form-label" for="depart">
+                        Date de départ
+                    </label>
+
+                    <input type="date"
+                           id="depart"
+                           name="depart"
+                           value="{{ valeurs.depart }}"
+                           class="form-control">
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <label class="form-label" for="type">
+                        Type de chambre
+                    </label>
+
+                    <select id="type" name="type" class="form-select">
+
+                        <option value="">Tous les types</option>
+
+                        {% for t in types %}
+
+                            <option value="{{ t.id }}"
+                                {{ valeurs.type == t.id ? 'selected' : '' }}>
+
+                                {{ t.nom }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <label class="form-label" for="capacite">
+                        Nombre de personnes
+                    </label>
+
+                    <input type="number"
+                           id="capacite"
+                           name="capacite"
+                           min="1"
+                           max="10"
+                           value="{{ valeurs.capacite }}"
+                           class="form-control">
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <label class="form-label" for="prix_min">
+                        Prix minimum (TND)
+                    </label>
+
+                    <input type="number"
+                           id="prix_min"
+                           name="prix_min"
+                           min="0"
+                           step="1"
+                           value="{{ valeurs.prix_min }}"
+                           class="form-control">
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <label class="form-label" for="prix_max">
+                        Prix maximum (TND)
+                    </label>
+
+                    <input type="number"
+                           id="prix_max"
+                           name="prix_max"
+                           min="0"
+                           step="1"
+                           value="{{ valeurs.prix_max }}"
+                           class="form-control">
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <label class="form-label" for="tri">
+                        Trier par prix
+                    </label>
+
+                    <select id="tri" name="tri" class="form-select">
+
+                        <option value="asc"
+                            {{ valeurs.tri == 'asc' ? 'selected' : '' }}>
+                            Prix croissant
+                        </option>
+
+                        <option value="desc"
+                            {{ valeurs.tri == 'desc' ? 'selected' : '' }}>
+                            Prix décroissant
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-md-3 d-flex align-items-end gap-2">
+
+                    <button type="submit" class="btn btn-royal">
+                        Rechercher
+                    </button>
+
+                    <a href="{{ path('app_chambre_index') }}"
+                       class="btn-reset">
+                        Réinitialiser
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- RESULTATS -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="section-title" style="font-size:25px;">
+            Nos chambres disponibles
+        </h3>
+
+        <p class="results-count mb-0">
+            <strong>{{ total }}</strong> chambre(s) trouvée(s)
+        </p>
+
+    </div>
+
+
+    <!-- LISTE DES CHAMBRES -->
+
+    <div class="row g-4">
+
+        {% for chambre in chambres %}
+
+            <div class="col-lg-4 col-md-6">
+
+                <div class="room-item">
+
+                    {{ include('chambre/_card.html.twig') }}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="col-12 text-center py-5">
+
+                <div style="font-size:45px;color:#c5a46d;">
+                    ✦
+                </div>
+
+                <h4 class="mt-3">
+                    Aucune chambre trouvée
+                </h4>
+
+                <p class="text-muted">
+                    Aucune chambre ne correspond à vos critères.
+                    Essayez de modifier vos filtres.
+                </p>
+
+                <a href="{{ path('app_chambre_index') }}"
+                   class="btn btn-royal mt-2">
+                    Voir toutes les chambres
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    {% if pages > 1 %}
+
+        <nav class="mt-5">
+
+            <ul class="pagination justify-content-center">
+
+                {% for p in 1..pages %}
+
+                    <li class="page-item {{ p == page ? 'active' : '' }}">
+
+                        <a class="page-link"
+                           href="{{ path('app_chambre_index', app.request.query.all|merge({page: p})) }}">
+
+                            {{ p }}
+
+                        </a>
+
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

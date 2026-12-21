@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Repository;
-
+use App\Entity\Chambre;
 use App\Entity\Avis;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -40,4 +40,48 @@ class AvisRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+/** @return Avis[] */
+public function findApprovedByChambre(Chambre $chambre, int $limit = 10): array
+{
+    return $this->createQueryBuilder('a')
+        ->join('a.reservation', 'r')->addSelect('r')
+        ->join('r.user', 'u')->addSelect('u')
+        ->andWhere('r.chambre = :chambre')
+        ->andWhere('a.approved = :ok')
+        ->setParameter('chambre', $chambre)
+        ->setParameter('ok', true)
+        ->orderBy('a.dateCreation', 'DESC')
+        ->setMaxResults($limit)
+        ->getQuery()
+        ->getResult();
+}
+
+public function moyenneByChambre(Chambre $chambre): ?float
+{
+    $moyenne = $this->createQueryBuilder('a')
+        ->select('AVG(a.note)')
+        ->join('a.reservation', 'r')
+        ->andWhere('r.chambre = :chambre')
+        ->andWhere('a.approved = :ok')
+        ->setParameter('chambre', $chambre)
+        ->setParameter('ok', true)
+        ->getQuery()
+        ->getSingleScalarResult();
+
+    return $moyenne !== null ? round((float) $moyenne, 1) : null;
+}
+
+/** @return Avis[] */
+public function findLatestApproved(int $limit = 3): array
+{
+    return $this->createQueryBuilder('a')
+        ->join('a.reservation', 'r')->addSelect('r')
+        ->join('r.user', 'u')->addSelect('u')
+        ->andWhere('a.approved = :ok')
+        ->setParameter('ok', true)
+        ->orderBy('a.dateCreation', 'DESC')
+        ->setMaxResults($limit)
+        ->getQuery()
+        ->getResult();
+}
 }

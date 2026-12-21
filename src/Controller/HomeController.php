@@ -2,23 +2,22 @@
 
 namespace App\Controller;
 
+use App\Repository\AvisRepository;
+use App\Repository\ChambreRepository;
+use App\Repository\ServiceRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class HomeController extends AbstractController
+class HomeController extends AbstractController
 {
-    #[Route('/', name: 'app_home')]
-public function index(): Response
-{
-    if ($this->isGranted('ROLE_ADMIN')) {
-        return $this->redirectToRoute('admin_dashboard');
+    #[Route('/', name: 'app_home', methods: ['GET'])]
+    public function index(ChambreRepository $chambres, ServiceRepository $services, AvisRepository $avis): Response
+    {
+        return $this->render('home/index.html.twig', [
+            'chambres' => $chambres->findBy(['disponible' => true], ['prixNuit' => 'DESC'], 3),
+            'services' => $services->findBy([], ['id' => 'DESC'], 4),
+            'avis' => $avis->findLatestApproved(3),
+        ]);
     }
-
-    return $this->render('home/index.html.twig', [
-        'controller_name' => 'HomeController',
-    ]);
-}
-
-
 }

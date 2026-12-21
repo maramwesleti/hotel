@@ -1,20 +1,557 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{% block title %}Royal Palace Hotel | Hôtel de Prestige{% endblock %}
+
+{% block stylesheets %}
+<style>
+    :root {
+        --gold: #c5a46d;
+        --dark: #172333;
+        --cream: #f8f6f1;
+    }
+
+    body {
+        background: #fff;
+        color: #28313b;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* HERO */
+    .hero {
+        min-height: 620px;
+        background:
+            linear-gradient(rgba(12,22,35,.58), rgba(12,22,35,.68)),
+            url('/uploads/hero-hotel.jpg') center/cover no-repeat;
+        display: flex;
+        align-items: center;
+        color: white;
+    }
+
+    .hero-content {
+        max-width: 750px;
+        padding: 100px 20px;
+    }
+
+    .hero-subtitle {
+        color: var(--gold);
+        letter-spacing: 5px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .hero h1 {
+        font-family: Georgia, serif;
+        font-size: clamp(42px, 6vw, 68px);
+        line-height: 1.15;
+        margin: 25px 0;
+    }
+
+    .hero p {
+        font-size: 18px;
+        color: #e5e5e5;
+        max-width: 600px;
+    }
+
+    .gold-btn {
+        background: var(--gold);
+        color: white;
+        border: 1px solid var(--gold);
+        padding: 13px 30px;
+        border-radius: 2px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: .3s;
+    }
+
+    .gold-btn:hover {
+        background: #a98953;
+        color: white;
+        border-color: #a98953;
+    }
+
+    .outline-gold {
+        border: 1px solid var(--gold);
+        color: var(--gold);
+        padding: 13px 30px;
+        text-decoration: none;
+        display: inline-block;
+        transition: .3s;
+    }
+
+    .outline-gold:hover {
+        background: var(--gold);
+        color: white;
+    }
+
+    /* SEARCH */
+    .search-box {
+        background: white;
+        padding: 30px;
+        margin-top: -55px;
+        position: relative;
+        z-index: 2;
+        box-shadow: 0 8px 35px rgba(0,0,0,.10);
+        border-radius: 5px;
+    }
+
+    .search-box label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .search-box .form-control {
+        border-radius: 2px;
+        padding: 12px;
+    }
+
+    /* SECTIONS */
+    .hotel-section {
+        padding: 90px 0;
+    }
+
+    .section-subtitle {
+        color: var(--gold);
+        letter-spacing: 4px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .section-title {
+        font-family: Georgia, serif;
+        font-size: 39px;
+        color: var(--dark);
+        margin: 15px 0;
+    }
+
+    .section-description {
+        color: #777;
+        max-width: 650px;
+        margin: 0 auto 45px;
+    }
+
+    /* CHAMBRES */
+    .room-card .card {
+        border: none;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 5px 25px rgba(0,0,0,.08);
+        height: 100%;
+        transition: .3s;
+    }
+
+    .room-card .card:hover {
+        transform: translateY(-7px);
+        box-shadow: 0 12px 30px rgba(0,0,0,.13);
+    }
+
+    .room-card img {
+        height: 240px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    /* SERVICES */
+    .services-section {
+        background: var(--cream);
+    }
+
+    .service-card {
+        background: white;
+        height: 100%;
+        box-shadow: 0 5px 25px rgba(0,0,0,.06);
+        transition: .3s;
+        overflow: hidden;
+    }
+
+    .service-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .service-card img {
+        height: 210px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .service-card .card-body {
+        padding: 24px;
+    }
+
+    .service-card h5 {
+        color: var(--dark);
+        font-family: Georgia, serif;
+    }
+
+    /* AVIS */
+    .review-card {
+        background: white;
+        padding: 30px;
+        height: 100%;
+        border: 1px solid #eee;
+        box-shadow: 0 5px 20px rgba(0,0,0,.04);
+    }
+
+    .stars {
+        color: var(--gold);
+        font-size: 20px;
+        letter-spacing: 3px;
+    }
+
+    .review-card p {
+        color: #777;
+        font-style: italic;
+        line-height: 1.8;
+    }
+
+    /* FOOTER */
+    .hotel-footer {
+        background: var(--dark);
+        color: #ddd;
+        padding: 55px 0 25px;
+    }
+
+    .hotel-footer h4 {
+        font-family: Georgia, serif;
+        color: var(--gold);
+    }
+
+    .hotel-footer a {
+        color: #ddd;
+        text-decoration: none;
+    }
+
+    .hotel-footer a:hover {
+        color: var(--gold);
+    }
+
+    @media(max-width: 768px) {
+        .hero {
+            min-height: 520px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+        }
+
+        .search-box {
+            margin-top: 0;
+        }
+
+        .hotel-section {
+            padding: 60px 0;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+<!-- HERO -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/xampp/htdocs/hotel/src/Controller/HomeController.php</code></li>
-        <li>Your template at <code>C:/xampp/htdocs/hotel/templates/home/index.html.twig</code></li>
-    </ul>
+            <span class="hero-subtitle">
+                ✦ ROYAL PALACE HOTEL ✦
+            </span>
+
+            <h1>
+                L'élégance d'un séjour
+                <span style="color:#c5a46d;">inoubliable.</span>
+            </h1>
+
+            <p>
+                Découvrez un univers de luxe, de raffinement
+                et de sérénité. Chaque instant chez nous
+                devient un souvenir précieux.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 mt-4">
+
+                <a href="{{ path('app_chambre_index') }}"
+                   class="gold-btn">
+                    Découvrir nos chambres →
+                </a>
+
+                {% if not app.user %}
+                    <a href="{{ path('app_login') }}"
+                       class="outline-gold">
+                        Se connecter
+                    </a>
+                {% endif %}
+
+            </div>
+
+            <div class="mt-5" style="color:#c5a46d; letter-spacing:6px;">
+                ★ ★ ★ ★ ★
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- RECHERCHE -->
+<div class="container">
+    <div class="search-box">
+
+        <h5 class="mb-4" style="color:#172333;">
+            Réservez votre prochain séjour
+        </h5>
+
+        <form method="get"
+              action="{{ path('app_chambre_index') }}"
+              class="row g-3">
+
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Date d'arrivée</label>
+                <input type="date" name="arrivee"
+                       class="form-control"
+                       min="{{ 'now'|date('Y-m-d') }}"
+                       required>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Date de départ</label>
+                <input type="date" name="depart"
+                       class="form-control"
+                       min="{{ 'now'|date('Y-m-d') }}"
+                       required>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Nombre de personnes</label>
+                <input type="number" name="capacite"
+                       class="form-control"
+                       min="1" max="10" value="1">
+            </div>
+
+            <div class="col-lg-3 col-md-6 d-flex align-items-end">
+                <button class="gold-btn w-100">
+                    Rechercher une chambre
+                </button>
+            </div>
+
+        </form>
+    </div>
 </div>
+
+
+<!-- CHAMBRES -->
+<section class="hotel-section">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <span class="section-subtitle">CONFORT & RAFFINEMENT</span>
+            <h2 class="section-title">Nos chambres</h2>
+            <p class="section-description">
+                Des espaces élégants et chaleureux conçus
+                pour vous offrir un séjour exceptionnel.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            {% for chambre in chambres %}
+                <div class="col-lg-4 col-md-6 room-card">
+                    {{ include('chambre/_card.html.twig') }}
+                </div>
+            {% else %}
+                <div class="col-12 text-center text-muted">
+                    Aucune chambre disponible actuellement.
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{{ path('app_chambre_index') }}"
+               class="gold-btn">
+                Explorer toutes nos chambres →
+            </a>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- SERVICES -->
+<section class="hotel-section services-section">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <span class="section-subtitle">UNE EXPÉRIENCE UNIQUE</span>
+            <h2 class="section-title">Nos services</h2>
+            <p class="section-description">
+                Profitez de prestations exclusives pensées
+                pour votre bien-être et votre satisfaction.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            {% for service in services %}
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="service-card">
+
+                        {% if service.premiereImage %}
+                            <img
+                                src="{{ asset('uploads/services/' ~ service.premiereImage) }}"
+                                alt="{{ service.nom }}">
+                        {% else %}
+                            <div style="height:210px;background:#e9e5dd;"
+                                 class="d-flex align-items-center justify-content-center">
+                                <span style="color:#a98953;">Royal Palace</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="card-body">
+
+                            <h5>{{ service.nom }}</h5>
+
+                            <p class="text-muted small">
+                                {{ service.description|default('Découvrez notre prestation et profitez d’un moment exceptionnel.')|u.truncate(110, '...') }}
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+
+                                <strong style="color:#b08d57;">
+                                    {{ service.prix|number_format(2, ',', ' ') }} TND
+                                </strong>
+
+                                {% if app.user and is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+                                    <a href="{{ path('app_home') }}"
+                                       class="text-decoration-none"
+                                       style="color:#b08d57;">
+                                        Découvrir →
+                                    </a>
+                                {% else %}
+                                    <span class="small text-muted">
+                                        Disponible
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            {% else %}
+                <p class="text-center text-muted">
+                    Nos services seront bientôt disponibles.
+                </p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- AVIS CLIENTS -->
+{% if avis|length > 0 %}
+<section class="hotel-section">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <span class="section-subtitle">ILS NOUS FONT CONFIANCE</span>
+            <h2 class="section-title">L'expérience de nos clients</h2>
+            <p class="section-description">
+                Découvrez les impressions de ceux qui ont
+                choisi Royal Palace Hotel.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            {% for a in avis %}
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="review-card">
+
+                        <div class="stars mb-3">
+                            {% for i in 1..5 %}
+                                {{ i <= a.note ? '★' : '☆' }}
+                            {% endfor %}
+                        </div>
+
+                        <p>{{ a.commentaire }}</p>
+
+                        <hr>
+
+                        <strong style="color:#172333;">
+                            {{ a.reservation.user.prenom }}
+                        </strong>
+
+                        <div class="small text-muted">
+                            Client Royal Palace
+                        </div>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- FOOTER -->
+<footer class="hotel-footer">
+    <div class="container">
+
+        <div class="row g-4">
+
+            <div class="col-md-5">
+                <h4>ROYAL PALACE HOTEL</h4>
+                <p class="mt-3">
+                    Le luxe, le confort et l'élégance
+                    réunis pour vous offrir une expérience
+                    inoubliable.
+                </p>
+                <div style="color:#c5a46d;">★ ★ ★ ★ ★</div>
+            </div>
+
+            <div class="col-md-3">
+                <h5 class="text-white">Navigation</h5>
+                <ul class="list-unstyled mt-3">
+                    <li class="mb-2">
+                        <a href="{{ path('app_home') }}">Accueil</a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{{ path('app_chambre_index') }}">Nos chambres</a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{{ path('app_login') }}">Connexion</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-md-4">
+                <h5 class="text-white">Votre séjour</h5>
+                <p class="mt-3">
+                    Une expérience unique vous attend
+                    chez Royal Palace Hotel.
+                </p>
+            </div>
+
+        </div>
+
+        <hr class="border-secondary mt-5">
+
+        <div class="text-center small">
+            © {{ 'now'|date('Y') }} Royal Palace Hotel.
+            Tous droits réservés.
+        </div>
+
+    </div>
+</footer>
+
 {% endblock %}

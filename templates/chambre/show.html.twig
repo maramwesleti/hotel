@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chambre {{ chambre.numero }}{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        {% set images = chambre.imagesArray %}
+        {% if images|length > 0 %}
+            <div id="carouselChambre" class="carousel slide mb-4" data-bs-ride="carousel">
+                <div class="carousel-inner rounded">
+                    {% for img in images %}
+                        <div class="carousel-item {{ loop.first ? 'active' }}">
+                            <img src="{{ asset('uploads/chambres/' ~ img) }}" class="d-block w-100" alt="Chambre {{ chambre.numero }}" style="max-height:480px;object-fit:cover">
+                        </div>
+                    {% endfor %}
+                </div>
+                {% if images|length > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselChambre" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselChambre" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <span class="badge text-bg-secondary mb-2">{{ chambre.typeChambre.nom }}</span>
+                <h1 class="h2">Chambre {{ chambre.numero }}</h1>
+                {% if moyenne %}
+                    <p class="text-warning">★ {{ moyenne }} / 5</p>
+                {% endif %}
+                <p>{{ chambre.description|nl2br }}</p>
+                <p class="text-muted">Capacité : {{ chambre.capacite }} personne(s)</p>
+
+                <h2 class="h5 mt-5">Services additionnels</h2>
+                <ul>
+                    {% for service in services %}
+                        <li>{{ service.nom }} ({{ service.prix|number_format(2, ',', ' ') }} €)</li>
+                    {% else %}
+                        <li class="text-muted">Aucun service disponible.</li>
+                    {% endfor %}
+                </ul>
+
+                <h2 class="h5 mt-5">Avis des clients</h2>
+                {% for a in avis %}
+                    <div class="border-bottom py-3">
+                        <div class="text-warning">{% for i in 1..5 %}{{ i <= a.note ? '★' : '☆' }}{% endfor %}</div>
+                        <p class="mb-1">{{ a.commentaire }}</p>
+                        <small class="text-muted">{{ a.reservation.user.prenom }}, le {{ a.dateCreation|date('d/m/Y') }}</small>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Pas encore d'avis pour cette chambre.</p>
+                {% endfor %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm position-sticky" style="top:90px">
+                    <div class="card-body text-center">
+                        <p class="display-6 mb-0">{{ chambre.prixNuit|number_format(2, ',', ' ') }} €</p>
+                        <p class="text-muted">par nuit</p>
+                        {% if is_granted('ROLE_USER') %}
+                            <a href="{{ path('app_reservation_new', {id: chambre.id}) }}" class="btn btn-dark w-100">Réserver</a>
+                        {% else %}
+                            <a href="{{ path('app_login') }}" class="btn btn-dark w-100">Se connecter pour réserver</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
