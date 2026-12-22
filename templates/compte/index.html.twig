@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block body %}
+    <div class="container py-5" style="max-width:760px">
+        {# Supprimez ce bloc si votre layout affiche déjà les messages flash #}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <h1 class="h3 mb-4">Mon compte</h1>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5">Mes informations</h2>
+<p class="text-muted">Email : {{ app.user.userIdentifier }}</p>
+                {{ form_start(profilForm) }}
+                    {{ form_widget(profilForm) }}
+                    <button type="submit" class="btn btn-dark mt-2">Enregistrer</button>
+                {{ form_end(profilForm) }}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Changer de mot de passe</h2>
+                {{ form_start(passwordForm) }}
+                    {{ form_widget(passwordForm) }}
+                    <button type="submit" class="btn btn-dark mt-2">Modifier le mot de passe</button>
+                {{ form_end(passwordForm) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

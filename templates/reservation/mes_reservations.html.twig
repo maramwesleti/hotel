@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        {# Supprimez ce bloc si votre layout affiche déjà les messages flash #}
+{% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <h1 class="h3 mb-4">Mes réservations</h1>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Chambre</th>
+                        <th>Séjour</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in reservations %}
+                    <tr>
+                        <td>{{ r.id }}</td>
+                        <td>Chambre {{ r.chambre.numero }}</td>
+                        <td>{{ r.dateArrivee|date('d/m/Y') }} au {{ r.dateDepart|date('d/m/Y') }}</td>
+                        <td>{{ r.prixTotal|number_format(2, ',', ' ') }} €</td>
+                        <td><span class="badge text-bg-{{ r.statut.badge }}">{{ r.statut.label }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ path('app_reservation_show', {id: r.id}) }}" class="btn btn-sm btn-outline-secondary">Détails</a>
+
+                            {% if r.peutEtreAnnulee %}
+ <form method="post" action="{{ path('app_reservation_annuler', {id: r.id}) }}" class="d-inline" onsubmit="return confirm('Annuler cette réservation ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('annuler_' ~ r.id) }}">
+                                    <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                                </form>
+                            {% endif %}
+
+                            {% if r.peutDonnerAvis %}
+                                <a href="{{ path('app_avis_new', {id: r.id}) }}" class="btn btn-sm btn-outline-warning">Donner un avis</a>
+                            {% elseif r.avis %}
+                                <span class="badge text-bg-light">Avis {{ r.avis.approved ? 'publié' : 'en attente de validation' }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Vous n'avez pas encore de réservation. <a href="{{ path('app_chambre_index') }}">Découvrir nos chambres</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

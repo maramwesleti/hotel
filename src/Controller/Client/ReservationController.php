@@ -72,37 +72,30 @@ class ReservationController extends AbstractController
 
         return $this->render('reservation/show.html.twig', ['reservation' => $reservation]);
     }
-    #[Route('/mes-reservations', name: 'app_mes_reservations', methods: ['GET'])]
-public function mesReservations(ReservationRepository $repository): Response
+   #[Route('/mes-reservations', name: 'app_mes_reservations', methods: ['GET'])]
+public function mesReservations(ReservationRepository $reservations): Response
 {
-    // Uniquement les réservations de l'utilisateur connecté
-    return $this->render('reservation/index.html.twig', [
-        'reservations' => $repository->findBy(['user' => $this->getUser()], ['dateCreation' => 'DESC']),
+    return $this->render('reservation/mes_reservations.html.twig', [
+        'reservations' => $reservations->findByUser($this->getUser()),
     ]);
 }
 
-#[Route('/reservation/{id}/annuler', name: 'app_reservation_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
-public function cancel(Request $request, Reservation $reservation, EntityManagerInterface $em): Response
+#[Route('/mes-reservations/{id}/annuler', name: 'app_reservation_annuler', requirements: ['id' => '\d+'], methods: ['POST'])]
+public function annuler(Request $request, Reservation $reservation, EntityManagerInterface $em): Response
 {
+    // Un client ne peut annuler que SES réservations
     if ($reservation->getUser() !== $this->getUser()) {
         throw $this->createAccessDeniedException();
     }
 
-    if (!$this->isCsrfTokenValid('cancel' . $reservation->getId(), $request->getPayload()->getString('_token'))) {
-        $this->addFlash('danger', 'Jeton de sécurité invalide.');
-
-        return $this->redirectToRoute('app_mes_reservations');
+    if (!$this->isCsrfTokenValid('annuler_reservation_' . $reservation->getId(), $request->request->get('_token'))) {
+        throw $this->createAccessDeniedException('Jeton CSRF invalide.');
     }
 
-    if (!$reservation->peutEtreAnnulee()) {
-        $this->addFlash('danger', 'Cette réservation ne peut plus être annulée.');
-
-        return $this->redirectToRoute('app_mes_reservations');
-    }
-
-    $reservation->annuler();
+    $reservation->setStatut(StatutReservation::ANNULEE);
     $em->flush();
-    $this->addFlash('success', 'Réservation annulée.');
+
+    $this->addFlash('success', 'Votre réservation a été annulée.');
 
     return $this->redirectToRoute('app_mes_reservations');
 }

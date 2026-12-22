@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Repository;
+use App\Entity\User;
 use App\Entity\Chambre;
 use App\Enum\StatutReservation;
 use Doctrine\DBAL\Types\Types;
@@ -63,5 +64,17 @@ public function countChevauchements(Chambre $chambre, \DateTimeImmutable $arrive
         ->getSingleScalarResult();
 }
 
+/** @return Reservation[] */
+public function findByUser(User $user): array
+{
+    return $this->createQueryBuilder('r')
+        ->join('r.chambre', 'c')->addSelect('c')
+        ->leftJoin('r.avis', 'a')->addSelect('a')
+        ->andWhere('r.user = :user')
+        ->setParameter('user', $user)
+        ->orderBy('r.dateCreation', 'DESC')
+        ->getQuery()
+        ->getResult();
+}
 
 }
