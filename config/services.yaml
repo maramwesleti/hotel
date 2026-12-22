@@ -16,6 +16,8 @@ services:
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
         bind:
             string $uploadsDirectory: '%uploads_directory%'
+            string $stripeSecretKey: '%env(STRIPE_SECRET_KEY)%'
+            string $stripeWebhookSecret: '%env(STRIPE_WEBHOOK_SECRET)%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name

@@ -46,7 +46,17 @@
             </div>
         </div>
 
-        <p class="text-muted mt-3">Le paiement en ligne sera ajouté à l'étape 12.</p>
+        {% if reservation.estPayee %}
+    <div class="alert alert-success mt-3">Paiement reçu. Merci !</div>
+{% elseif reservation.statut.value == 'en_attente' %}
+    <form method="post" action="{{ path('app_paiement_checkout', {id: reservation.id}) }}" class="mt-3" data-turbo="false">
+        <input type="hidden" name="_token" value="{{ csrf_token('pay_' ~ reservation.id) }}">
+        <button type="submit" class="btn btn-dark btn-lg">
+            Payer {{ reservation.prixTotal|number_format(2, ',', ' ') }} € en ligne
+        </button>
+    </form>
+    <p class="text-muted small mt-2">Paiement sécurisé par Stripe.</p>
+{% endif %}
         <a href="{{ path('app_chambre_index') }}" class="btn btn-outline-dark">Retour aux chambres</a>
     </div>
 {% endblock %}

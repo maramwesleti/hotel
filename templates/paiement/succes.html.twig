@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement{% endblock %}
+
+{% block body %}
+    <div class="container py-5 text-center" style="max-width:640px">
+        {% if paiement.statut.value == 'reussi' %}
+            <div class="display-1 text-success">✓</div>
+            <h1 class="h3 mt-3">Paiement reçu, merci !</h1>
+            <p class="text-muted">
+                Votre réservation n° {{ reservation.id }} est confirmée.<br>
+                Montant : {{ paiement.montant|number_format(2, ',', ' ') }} {{ paiement.devise|upper }}
+            </p>
+        {% else %}
+            <h1 class="h3">Paiement en cours de confirmation</h1>
+            <p class="text-muted">Nous attendons la confirmation de Stripe. Rafraîchissez cette page dans quelques secondes.</p>
+        {% endif %}
+
+        <a href="{{ path('app_reservation_show', {id: reservation.id}) }}" class="btn btn-dark mt-3">Voir ma réservation</a>
+    </div>
+{% endblock %}
