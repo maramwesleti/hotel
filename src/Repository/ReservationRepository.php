@@ -76,5 +76,77 @@ public function findByUser(User $user): array
         ->getQuery()
         ->getResult();
 }
+    /** @return Reservation[] */
+    public function searchAdmin(?string $q, ?StatutReservation $statut): array
+    {
+        $qb = $this->createQueryBuilder('r')
+            ->join('r.user', 'u')->addSelect('u')
+            ->join('r.chambre', 'c')->addSelect('c')
+            ->orderBy('r.dateCreation', 'DESC');
+
+        if ($statut !== null) {
+            $qb->andWhere('r.statut = :statut')->setParameter('statut', $statut->value);
+        }
+
+        if ($q !== null && $q !== '') {
+            $conditions = 'u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q OR c.numero LIKE :q';
+            if (ctype_digit($q)) {
+                $conditions .= ' OR r.id = :id';
+                $qb->setParameter('id', (int) $q);
+            }
+            // Requête paramétrée : la saisie n'est jamais concaténée dans le SQL
+            $qb->andWhere($conditions)
+                ->setParameter('q', '%' . addcslashes($q, '%_') . '%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /** @return array<string,int> nombre de réservations par statut (clé = valeur de l'enum) */
+    public function compterParStatut(): array
+    {
+        $rows = $this->createQueryBuilder('r')
+            ->select('r.statut AS statut, COUNT(r.id) AS total')
+            ->groupBy('r.statut')
+            ->getQuery()
+            ->getArrayResult();
+
+        $result = [];
+        foreach ($rows as $row) {
+            $cle = $row['statut'] instanceof StatutReservation ? $row['statut']->value : (string) $row['statut'];
+            $result[$cle] = (int) $row['total'];
+        }
+
+        return $result;
+    }
+
+    /** Chambres occupées un jour donné (réservations confirmées) */
+    public function compterChambresOccupees(\DateTimeImmutable $jour): int
+    {
+        return (int) $this->createQueryBuilder('r')
+            ->select('COUNT(DISTINCT c.id)')
+            ->join('r.chambre', 'c')
+            ->andWhere('r.statut = :confirmee')
+            ->andWhere('r.dateArrivee <= :jour AND r.dateDepart > :jour')
+            ->setParameter('confirmee', StatutReservation::CONFIRMEE->value)
+            ->setParameter('jour', $jour, Types::DATE_IMMUTABLE)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /** @return array<int, array{numero: string, total: int|string}> */
+    public function topChambres(int $limite = 5): array
+    {
+        return $this->createQueryBuilder('r')
+            ->select('c.numero AS numero, COUNT(r.id) AS total')
+            ->join('r.chambre', 'c')
+            ->andWhere('r.statut IN (:ok)')
+            ->setParameter('ok', [StatutReservation::CONFIRMEE->value, StatutReservation::TERMINEE->value])
+            ->groupBy('c.id, c.numero')
+            ->orderBy('total', 'DESC')
+            ->setMaxResults($limite)
+            ->getQuery()
+            ->getArrayResult();
+    }
 
 }

@@ -1,0 +1,62 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Réservations{% endblock %}
+
+{% block admin_body %}
+    <h1 class="h3 mb-4">Réservations</h1>
+    {{ include('admin/_flashes.html.twig') }}
+
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input type="search" name="q" value="{{ q }}" class="form-control"
+                   placeholder="N°, client, email ou numéro de chambre">
+        </div>
+        <div class="col-md-3">
+            <select name="statut" class="form-select">
+                <option value="">Tous les statuts</option>
+                {% for s in statuts %}
+                    <option value="{{ s.value }}" {{ statut and statut.value == s.value ? 'selected' }}>{{ s.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Filtrer</button>
+            <a href="{{ path('admin_reservation_index') }}" class="btn btn-link">Réinitialiser</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>N°</th><th>Client</th><th>Chambre</th><th>Séjour</th>
+                    <th>Total</th><th>Statut</th><th>Paiement</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in reservations %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.user.nomComplet }}<br><small class="text-muted">{{ r.user.email }}</small></td>
+                    <td>{{ r.chambre.numero }}</td>
+                    <td>{{ r.dateArrivee|date('d/m/Y') }} au {{ r.dateDepart|date('d/m/Y') }}</td>
+                    <td>{{ r.prixTotal|number_format(2, ',', ' ') }} €</td>
+                    <td><span class="badge text-bg-{{ r.statut.badge }}">{{ r.statut.label }}</span></td>
+                    <td>
+                        {% if r.estPayee %}
+                            <span class="badge text-bg-success">Payée</span>
+                        {% else %}
+                            <span class="badge text-bg-light border">Non payée</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ path('admin_reservation_show', {id: r.id}) }}" class="btn btn-sm btn-outline-secondary">Détail</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">Aucune réservation.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Réservation n° {{ reservation.id }}{% endblock %}
+
+{% block admin_body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Réservation n° {{ reservation.id }}</h1>
+        <span class="badge text-bg-{{ reservation.statut.badge }} fs-6">{{ reservation.statut.label }}</span>
+    </div>
+    {{ include('admin/_flashes.html.twig') }}
+
+    {% if reservation.estPayee and reservation.statut.value in ['annulee', 'refusee'] %}
+        <div class="alert alert-warning">
+            Cette réservation est payée mais n'est plus active :
+            <a href="{{ path('admin_paiement_index') }}">pensez à rembourser le paiement</a>.
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <dl class="row">
+                <dt class="col-sm-4">Client</dt>
+                <dd class="col-sm-8">
+                    <a href="{{ path('admin_client_show', {id: reservation.user.id}) }}">{{ reservation.user.nomComplet }}</a>
+                    ({{ reservation.user.email }})
+                </dd>
+                <dt class="col-sm-4">Chambre</dt>
+                <dd class="col-sm-8">{{ reservation.chambre.numero }} ({{ reservation.chambre.typeChambre }})</dd>
+                <dt class="col-sm-4">Séjour</dt>
+                <dd class="col-sm-8">
+                    Du {{ reservation.dateArrivee|date('d/m/Y') }} au {{ reservation.dateDepart|date('d/m/Y') }}
+                    ({{ reservation.nombreNuits }} nuit(s))
+                </dd>
+                <dt class="col-sm-4">Personnes</dt>
+                <dd class="col-sm-8">{{ reservation.nbPersonnes }}</dd>
+                <dt class="col-sm-4">Services</dt>
+                <dd class="col-sm-8">
+                    {% for s in reservation.services %}
+                        {{ s.nom }} ({{ s.prix|number_format(2, ',', ' ') }} €){{ not loop.last ? ', ' }}
+                    {% else %}
+                        Aucun
+                    {% endfor %}
+                </dd>
+                <dt class="col-sm-4">Total</dt>
+                <dd class="col-sm-8"><strong>{{ reservation.prixTotal|number_format(2, ',', ' ') }} €</strong></dd>
+                <dt class="col-sm-4">Créée le</dt>
+                <dd class="col-sm-8">{{ reservation.dateCreation|date('d/m/Y H:i') }}</dd>
+            </dl>
+
+            <h2 class="h5 mt-4">Paiements</h2>
+            <table class="table table-sm">
+                <thead><tr><th>Date</th><th>Montant</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for p in reservation.paiements %}
+                    <tr>
+                        <td>{{ p.datePaiement|date('d/m/Y H:i') }}</td>
+                        <td>{{ p.montant|number_format(2, ',', ' ') }} {{ p.devise|upper }}</td>
+                        <td>{{ p.statut.label }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3" class="text-muted">Aucun paiement.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            {% if reservation.avis %}
+                <h2 class="h5 mt-4">Avis du client</h2>
+                <div class="text-warning">{% for i in 1..5 %}{{ i <= reservation.avis.note ? '★' : '☆' }}{% endfor %}</div>
+                <p>{{ reservation.avis.commentaire|nl2br }}</p>
+                <a href="{{ path('admin_avis_index', {filtre: 'tous'}) }}">Gérer les avis</a>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h6">Changer le statut</h2>
+                    {% if reservation.statut.transitions is not empty %}
+                        <p class="small text-muted">Passer en :</p>
+                        {% for s in reservation.statut.transitions %}
+                            <form method="post" action="{{ path('admin_reservation_statut', {id: reservation.id}) }}"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Passer cette réservation en « {{ s.label|e('js') }} » ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('statut_reservation_' ~ reservation.id) }}">
+                                <input type="hidden" name="statut" value="{{ s.value }}">
+                                <button class="btn btn-sm btn-outline-{{ s.badge }}">{{ s.label }}</button>
+                            </form>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">Statut final : aucun changement possible.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="{{ path('admin_reservation_index') }}" class="btn btn-outline-secondary mt-4">Retour</a>
+{% endblock %}

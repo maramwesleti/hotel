@@ -32,4 +32,13 @@ enum StatutReservation: string
             self::TERMINEE => 'info',
         };
     }
+        /** Statuts vers lesquels l'admin peut faire passer une réservation */
+    public function transitions(): array
+    {
+        return match ($this) {
+            self::EN_ATTENTE => [self::CONFIRMEE, self::REFUSEE, self::ANNULEE],
+            self::CONFIRMEE => [self::TERMINEE, self::ANNULEE],
+            default => [],
+        };
+    }
 }

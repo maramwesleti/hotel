@@ -1,0 +1,65 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Paiements{% endblock %}
+
+{% block admin_body %}
+    {% set couleurs = {en_attente: 'warning', reussi: 'success', echoue: 'danger', rembourse: 'secondary'} %}
+
+    <h1 class="h3 mb-4">Paiements</h1>
+    {{ include('admin/_flashes.html.twig') }}
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card"><div class="card-body">
+                <div class="text-muted small">Total encaissé</div>
+                <div class="h4 mb-0">{{ encaisse|number_format(2, ',', ' ') }} €</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card"><div class="card-body">
+                <div class="text-muted small">Total remboursé</div>
+                <div class="h4 mb-0">{{ rembourse|number_format(2, ',', ' ') }} €</div>
+            </div></div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link {{ statut is null ? 'active' }}" href="{{ path('admin_paiement_index') }}">Tous</a></li>
+        {% for s in statuts %}
+            <li class="nav-item">
+                <a class="nav-link {{ statut and statut.value == s.value ? 'active' }}"
+                   href="{{ path('admin_paiement_index', {statut: s.value}) }}">{{ s.label }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Date</th><th>Réservation</th><th>Client</th><th>Montant</th><th>Statut</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for p in paiements %}
+                <tr>
+                    <td>{{ p.datePaiement|date('d/m/Y H:i') }}</td>
+                    <td><a href="{{ path('admin_reservation_show', {id: p.reservation.id}) }}">n° {{ p.reservation.id }}</a> (chambre {{ p.reservation.chambre.numero }})</td>
+                    <td>{{ p.reservation.user.nomComplet }}</td>
+                    <td>{{ p.montant|number_format(2, ',', ' ') }} {{ p.devise|upper }}</td>
+                    <td><span class="badge text-bg-{{ couleurs[p.statut.value] }}">{{ p.statut.label }}</span></td>
+                    <td class="text-end">
+                        {% if p.statut.value == 'reussi' and p.stripePaymentIntentId %}
+                            <form method="post" action="{{ path('admin_paiement_refund', {id: p.id}) }}" class="d-inline"
+                                  onsubmit="return confirm('Rembourser {{ p.montant|number_format(2, ',', ' ') }} € et annuler la réservation ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('refund_' ~ p.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Rembourser</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Aucun paiement.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

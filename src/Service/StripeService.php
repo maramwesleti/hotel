@@ -95,4 +95,15 @@ class StripeService
 
         $this->em->flush();
     }
+        /** Rembourse intégralement le paiement. L'appelant doit faire le flush. */
+    public function rembourser(Paiement $paiement): void
+    {
+        $this->stripe->refunds->create(
+            ['payment_intent' => $paiement->getStripePaymentIntentId()],
+            // Clé d'idempotence : un double clic ne peut pas rembourser deux fois
+            ['idempotency_key' => 'refund_paiement_' . $paiement->getId()]
+        );
+
+        $paiement->setStatut(StatutPaiement::REMBOURSE);
+    }
 }
