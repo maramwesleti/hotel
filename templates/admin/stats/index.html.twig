@@ -1,0 +1,96 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block admin_body %}
+    <h1 class="h3 mb-4">Statistiques</h1>
+
+    <div class="row g-3 mb-4">
+        {% set cartes = [
+            {titre: 'Clients', valeur: nbClients},
+            {titre: 'Réservations', valeur: nbReservations},
+            {titre: 'CA total', valeur: caTotal|number_format(2, ',', ' ') ~ ' €'},
+            {titre: 'CA du mois', valeur: caMois|number_format(2, ',', ' ') ~ ' €'},
+            {titre: 'Occupation aujourd\'hui', valeur: tauxOccupation ~ ' % (' ~ occupees ~ '/' ~ totalChambres ~ ')'},
+            {titre: 'Note moyenne', valeur: noteMoyenne is null ? '-' : noteMoyenne ~ ' / 5'},
+        ] %}
+        {% for c in cartes %}
+            <div class="col-6 col-lg-4 col-xl-2">
+                <div class="card h-100"><div class="card-body">
+                    <div class="text-muted small">{{ c.titre }}</div>
+                    <div class="h5 mb-0">{{ c.valeur }}</div>
+                </div></div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if avisEnAttente > 0 %}
+        <div class="alert alert-warning">
+            {{ avisEnAttente }} avis en attente de validation.
+            <a href="{{ path('admin_avis_index') }}">Les modérer</a>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card"><div class="card-body">
+                <h2 class="h6">Chiffre d'affaires, 12 derniers mois (paiements réussis)</h2>
+                <div style="height:300px">
+                    <canvas id="chartCa"
+                            data-labels="{{ labelsCa|json_encode|e('html_attr') }}"
+                            data-values="{{ valeursCa|json_encode|e('html_attr') }}"></canvas>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card"><div class="card-body">
+                <h2 class="h6">Réservations par statut</h2>
+                <div style="height:300px">
+                    <canvas id="chartStatut"
+                            data-labels="{{ labelsStatut|json_encode|e('html_attr') }}"
+                            data-values="{{ valeursStatut|json_encode|e('html_attr') }}"></canvas>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <h2 class="h5 mt-4">Chambres les plus réservées</h2>
+    <table class="table w-auto">
+        <thead><tr><th>Chambre</th><th>Réservations</th></tr></thead>
+        <tbody>
+        {% for t in topChambres %}
+            <tr><td>{{ t.numero }}</td><td>{{ t.total }}</td></tr>
+        {% else %}
+            <tr><td colspan="2" class="text-muted">Pas encore de données.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Les données viennent d'attributs data-* échappés : aucune variable PHP n'est collée dans le JavaScript
+            const lire = (id) => {
+                const el = document.getElementById(id);
+                return { el, labels: JSON.parse(el.dataset.labels), values: JSON.parse(el.dataset.values) };
+            };
+
+            const ca = lire('chartCa');
+            new Chart(ca.el, {
+                type: 'bar',
+                data: { labels: ca.labels, datasets: [{ label: 'CA (€)', data: ca.values, backgroundColor: '#b08d57' }] },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
+            });
+
+            const st = lire('chartStatut');
+            new Chart(st.el, {
+                type: 'doughnut',
+                data: { labels: st.labels, datasets: [{ data: st.values }] },
+                options: { maintainAspectRatio: false },
+            });
+        });
+    </script>
+{% endblock %}

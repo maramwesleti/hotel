@@ -76,4 +76,13 @@ public function searchClients(?string $q): array
 
     return $qb->getQuery()->getResult();
 }
+    public function compterClients(): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.roles NOT LIKE :admin')
+            ->setParameter('admin', '%ROLE_ADMIN%')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

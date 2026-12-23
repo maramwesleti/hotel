@@ -1,0 +1,48 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Avis{% endblock %}
+
+{% block admin_body %}
+    <h1 class="h3 mb-4">Avis des clients</h1>
+    {{ include('admin/_flashes.html.twig') }}
+
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item"><a class="nav-link {{ filtre == 'attente' ? 'active' }}" href="{{ path('admin_avis_index', {filtre: 'attente'}) }}">En attente</a></li>
+        <li class="nav-item"><a class="nav-link {{ filtre == 'publies' ? 'active' }}" href="{{ path('admin_avis_index', {filtre: 'publies'}) }}">Publiés</a></li>
+        <li class="nav-item"><a class="nav-link {{ filtre == 'tous' ? 'active' }}" href="{{ path('admin_avis_index', {filtre: 'tous'}) }}">Tous</a></li>
+    </ul>
+
+    {% for a in avis %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>{{ a.reservation.user.nomComplet }}</strong> · chambre {{ a.reservation.chambre.numero }}
+                        <div class="text-warning">{% for i in 1..5 %}{{ i <= a.note ? '★' : '☆' }}{% endfor %}</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge text-bg-{{ a.approved ? 'success' : 'warning' }}">{{ a.approved ? 'Publié' : 'En attente' }}</span>
+                        <div class="small text-muted">{{ a.dateCreation|date('d/m/Y') }}</div>
+                    </div>
+                </div>
+
+                {# nl2br échappe d'abord le texte : un <script> saisi par le client reste du texte #}
+                <p class="mt-2 mb-3">{{ a.commentaire|nl2br }}</p>
+
+                <form method="post" action="{{ path('admin_avis_toggle', {id: a.id, filtre: filtre}) }}" class="d-inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('avis_toggle_' ~ a.id) }}">
+                    <button class="btn btn-sm {{ a.approved ? 'btn-outline-secondary' : 'btn-success' }}">
+                        {{ a.approved ? 'Dépublier' : 'Publier' }}
+                    </button>
+                </form>
+                <form method="post" action="{{ path('admin_avis_delete', {id: a.id}) }}" class="d-inline"
+                      onsubmit="return confirm('Supprimer définitivement cet avis ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('avis_delete_' ~ a.id) }}">
+                    <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">Aucun avis dans cette catégorie.</p>
+    {% endfor %}
+{% endblock %}

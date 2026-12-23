@@ -84,4 +84,41 @@ public function findLatestApproved(int $limit = 3): array
         ->getQuery()
         ->getResult();
 }
+    /** @return Avis[] */
+    public function findForAdmin(string $filtre): array
+    {
+        $qb = $this->createQueryBuilder('a')
+            ->join('a.reservation', 'r')->addSelect('r')
+            ->join('r.user', 'u')->addSelect('u')
+            ->join('r.chambre', 'c')->addSelect('c')
+            ->orderBy('a.dateCreation', 'DESC');
+
+        if ($filtre === 'attente') {
+            $qb->andWhere('a.approved = :ok')->setParameter('ok', false);
+        } elseif ($filtre === 'publies') {
+            $qb->andWhere('a.approved = :ok')->setParameter('ok', true);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    public function compterEnAttente(): int
+    {
+        return (int) $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.approved = :ok')->setParameter('ok', false)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function moyenneGlobale(): ?float
+    {
+        $moyenne = $this->createQueryBuilder('a')
+            ->select('AVG(a.note)')
+            ->andWhere('a.approved = :ok')->setParameter('ok', true)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $moyenne === null ? null : round((float) $moyenne, 1);
+    }
 }

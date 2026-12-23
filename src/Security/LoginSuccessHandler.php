@@ -23,7 +23,7 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
         // Si l'utilisateur est administrateur
         if (in_array('ROLE_ADMIN', $token->getRoleNames(), true)) {
             return new RedirectResponse(
-                $this->urlGenerator->generate('admin_dashboard')
+                $this->urlGenerator->generate('admin_stats')
             );
         }
 
